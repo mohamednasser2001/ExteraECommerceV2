@@ -1,0 +1,144 @@
+﻿@using ExteraECommerceV2.ViewModel
+@model ProductWithRelatedVM
+
+<div class="container">
+    <div class="header">
+        <h2>All Products</h2>
+        <a href="#" class="btn-create">Create</a>
+    </div>
+
+
+    <!-- Filter Section -->
+    <section class="py-3 filter-section">
+        <div class="filter-container">
+
+
+
+            <form action="" method="post">
+                <div class="row">
+                   <div class="col-md-3">
+                        <input type="text" calss="form-control" placeholder="ProductName" name="ProductName">
+                   </div>
+                    <div class="col-md-4">
+                        <input type="number" placeholder="Min Price" name="MinPrice">
+                    </div>
+                    <div class="col-md-4">
+                        <input type="number" placeholder="Max Price" name="MaxPrice">
+                    </div>
+
+
+                    <div class="col-md-4">
+                        <select name="CategryId">
+                            <option>--Select Category--</option>
+                            @foreach (var item in Model.Categories)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <select name="BrandId">
+                            <option>--Select Brand--</option>
+                            @foreach (var item in Model.Brands)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+             
+                 
+
+                    <div class="col-md-2 my-3">
+                        <button type="submit" class="btn btn-dark w-100">Filter</button>
+                    </div>
+                </div>
+               
+            </form>
+
+        </div>
+    </section>
+
+    <table class="categories-table">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Name</th>
+                <th scope="col">Price</th>
+                <th scope="col">Discount</th>
+                <th scope="col">Rate</th>
+                <th scope="col">CategoryName</th>
+                <th scope="col">BranName</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var item in Model.Products)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Name</td>
+                    <td>@item.Price</td>
+                    <td>@item.Discount</td>
+                     <td>
+                        @for (var i = 0; i < item.Rate; i++)
+                        {
+                            <i class="bi bi-star"></i>
+                        }
+                     </td>
+
+                    <td> <span class="badge text-bg-primary">@item.Category.Name</span></td>
+                    <td> <span class="badge text-bg-primary">@item.Brand.Name</span></td>
+
+                 
+
+                    <td>
+                        @if (item.Status)
+                        {
+                            <span class="status active text-bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="status active text-bg-danger">UnActive</span>
+                        }
+                    </td>
+                    <td>
+                        <a href="#" class="btn edit">Edit</a>
+                        <a href="#" class="btn delete">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+
+<!-- pagination -->
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-2">
+            <nav aria-label="Page navigation example">
+                <ul class="pagination">
+                    <li class="page-item">
+                        <a class="page-link" href="?page=@(Model.CurrentPage - 1)" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item"><a class="page-link" href="?page=@i">@i</a></li>
+                    }
+                    <li class="page-item">
+                        <a class="page-link" href="?page=@(Model.CurrentPage + 1)" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>

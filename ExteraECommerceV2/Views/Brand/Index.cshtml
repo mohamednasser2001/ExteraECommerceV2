@@ -1,0 +1,138 @@
+﻿@using ExteraECommerceV2.ViewModel
+@model BrandWithRelatedVM
+
+<div class="container">
+    <div class="header">
+        <h2>All Brans</h2>
+        <a href="/Brand/Create" class="btn-create">Create</a>
+    </div>
+    
+    <section class="py-3 filter-bar">
+        <div class=" row" style="background-color :rgba(--bs-light-rgb),var(--bs-bg-opacity))! important;">
+            <div class="col-12">
+                <form action="" method="post">
+                    <div class="row">
+
+
+                        <div class="col-md-3">
+                            <input type="text" calss="form-control" placeholder="BrandName" name="BrandName">
+                        </div>
+
+
+                      @*   <div class="col-md-3">
+                            <select name="Status" class="form-control">
+                                <option value="true">Active</option>
+                                <option value="false">UnActive</option>
+                            </select>
+                        </div> *@
+
+
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-dark w-100">Filter</button>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+
+
+        </div>
+    </section>
+
+    <table class="categories-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+           
+            @foreach(var item in Model.Brands)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Name</td>
+                    <td>
+                        @if (item.Status)
+                        {
+                            <span class="status active text-bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="status active text-bg-danger">UnActive</span>
+                        }
+                    </td>
+                    <td>
+                        <a href="/Brand/Edit?id=@item.Id" class="btn edit">Edit</a>
+                        <a href="/Brand/Delete?id=@item.Id" class="btn  btn-danger btn-delete">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- pagination -->
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-2">
+            <nav aria-label="Page navigation example">
+                <ul class="pagination">
+                    <li class="page-item">
+                        <a class="page-link" href="?page=@(Model.CurrantPage - 1)" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= Model.TotalPage; i++)
+                    {
+                        <li class="page-item"><a class="page-link" href="?page=@i">@i</a></li>
+                    }
+                    <li class="page-item">
+                        <a class="page-link" href="?page=@(Model.CurrantPage + 1)" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const deleteButtons = document.querySelectorAll(".btn-delete");
+       // const deleteButtons = document.querySelectorAll(".btn-edit");
+        deleteButtons.forEach(button => {
+            button.addEventListener("click", function (e) {
+                e.preventDefault(); // stop normal navigation
+
+                const url = this.getAttribute("href");
+
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "This action cannot be undone!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#d33",
+                    cancelButtonColor: "#3085d6",
+                    confirmButtonText: "Yes, delete it!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success"
+                        });
+                        window.location.href = url;
+
+                    }
+                });
+            });
+        });
+    });
+</script> 
