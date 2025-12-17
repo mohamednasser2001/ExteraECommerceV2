@@ -41,22 +41,46 @@ namespace ExteraECommerceV2.Controllers
             return View();
         }
         [HttpPost]
-        public IActionResult Create(Brand brand)
+        public IActionResult Create(Brand brand,IFormFile logo)
         {
+            brand.CreateAt = DateTime.Now;
+            if (logo is not null && logo.Length > 0)
+            {
+                //change  name this logo and registration his name 
+              string fileNameWithoutExtension=  Path.GetFileNameWithoutExtension(logo.FileName);
+                string fileName = $"{DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss")}_{fileNameWithoutExtension}_{Guid.NewGuid().ToString()}{Path.GetExtension(logo.FileName)}";
+                brand.Logo = fileName;
+                string filePath=Path.Combine(Directory.GetCurrentDirectory(),"wwwroot\\images\\brandlogos",fileName);
+             
+                    //if (System.IO.File.Exists(filePath)) { 
+                    //  System.IO.File.Create(filePath);
+                    //}
+                using (var stream = System.IO.File.Create(filePath))
+                {
+                    logo.CopyTo(stream);
+                }
+               
+            }
             db.Brands.Add(brand);
             db.SaveChanges();
+            TempData["success-notifications"] = "Add Brand Successfly";
             return RedirectToAction(nameof(Index));
         }
 
-        public IActionResult Delete(int id)
+        public IActionResult Delete(int id, IFormFile logo)
         {
             var brands = db.Brands.FirstOrDefault(e => e.Id == id);
             if (brands is null)
             {
                 return NotFound();
             }
+
+            string OldFilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot\\images\\brandlogos", brands.Logo);
+            if (System.IO.File.Exists(OldFilePath))
+                System.IO.File.Delete(OldFilePath);
             db.Brands.Remove(brands);
             db.SaveChanges();
+            TempData["success-notifications"] = "delete Brand Successfly";
             return RedirectToAction(nameof(Index));
         }
         [HttpGet]
@@ -70,10 +94,35 @@ namespace ExteraECommerceV2.Controllers
             return View(brand);
         }
         [HttpPost]
-        public IActionResult Edit(Brand brand)
+        public IActionResult Edit(Brand brand, IFormFile logo)
         {
+            var bransInDB = db.Brands.AsNoTracking().FirstOrDefault(e => e.Id == brand.Id);
+            if(bransInDB is null) 
+                return NotFound();
+            if(logo is not null)
+            {
+                string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(logo.FileName);
+                string fileName = $"{DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss")}_{fileNameWithoutExtension}_{Guid.NewGuid().ToString()}{Path.GetExtension(logo.FileName)}";
+                string OldFilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot\\images\\brandlogos", bransInDB.Logo);
+                if(System.IO.File.Exists(OldFilePath))
+                    System.IO.File.Delete(OldFilePath);
+
+                brand.Logo = fileName;
+                string FilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot\\images\\brandlogos", fileName);
+
+                using (var stream = System.IO.File.Create(FilePath))
+                {
+                    logo.CopyTo(stream);
+                }
+            }
+            else
+            {
+                brand.Logo = bransInDB.Logo;
+            }
+             brand.UpdateAt = DateTime.Now;
            db.Brands.Update(brand);
             db.SaveChanges();
+            TempData["success-notifications"] = "Edit Brand Successfly";
             return RedirectToAction(nameof(Index));
         }
     }

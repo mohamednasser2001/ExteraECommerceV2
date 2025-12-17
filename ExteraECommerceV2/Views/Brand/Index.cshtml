@@ -1,6 +1,13 @@
 ﻿@using ExteraECommerceV2.ViewModel
 @model BrandWithRelatedVM
-
+@* <h3>@TempData["success-notifications"]</h3> *@
+@section Scripts {
+           @if(@TempData["success-notifications"] is not null ){
+                    <script>
+                        toastr.success('@TempData["success-notifications"]')
+                    </script>
+            }
+}
 <div class="container">
     <div class="header">
         <h2>All Brans</h2>
@@ -44,6 +51,8 @@
             <tr>
                 <th>#</th>
                 <th>Name</th>
+                <th>Logo</th>
+
                 <th>Status</th>
                 <th>Actions</th>
             </tr>
@@ -56,6 +65,8 @@
                 <tr>
                     <td>@item.Id</td>
                     <td>@item.Name</td>
+                    <td><img src="~/images/brandlogos/@item.Logo" width="90px" /></td>
+
                     <td>
                         @if (item.Status)
                         {

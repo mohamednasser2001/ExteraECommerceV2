@@ -47,8 +47,10 @@ namespace ExteraECommerceV2.Controllers
         [HttpPost]
         public IActionResult Create(Category category)
         {
+            category.CreateAt = DateTime.Now;
             db.categories.Add(category);
             db.SaveChanges();
+            TempData["success-notifications"] = "Add Category Successfly";
             return RedirectToAction(nameof(Index));
         }
 
@@ -61,6 +63,7 @@ namespace ExteraECommerceV2.Controllers
             }
             db.categories.Remove(category);
             db.SaveChanges();
+            TempData["success-notifications"] = "delete Category Successfly";
             return RedirectToAction(nameof(Index));
         }
 
@@ -79,9 +82,10 @@ namespace ExteraECommerceV2.Controllers
         [HttpPost]
         public ActionResult Edit(Category category)
         {
-           db.categories.Update(category);
+            category.UpdateAt = DateTime.Now;
+            db.categories.Update(category);
             db.SaveChanges();
-
+            TempData["success-notifications"] = "Edit Category Successfly";
             return   RedirectToAction(nameof(Index));
         }
     }

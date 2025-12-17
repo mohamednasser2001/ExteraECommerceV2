@@ -9,11 +9,27 @@
 
     <div class="row my-3">
         <div class="col-12">
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
                 <div class="mb-3">
                     <label for="name" class="form-label">Name</label>
                     <input class="form-control " name="name" value="@Model.Name">
                 </div>
+
+
+                <div class="mb-3">
+                    <label for="logo" class="form-label">Logo</label>
+                    <input class="form-control " type="file" name="logo" accept=".jpg,.jpeg,.png" multiple onchange="previewImage(event)">
+                </div>
+
+
+                <div class="mb-3">
+                        <img  id="preview"
+                            src="~/images/brandlogos/@Model.Logo"
+                            alt="Current Image"
+                            style="max-width: 200px;border:1px solid #ccc;padding:5px;border-radius:18px"
+                          />
+                </div>
+
 
                 <div class="mb-3">
                     <label for="status" class="form-label">Status</label>
@@ -36,3 +52,19 @@
         </div>
     </div>
 </div>
+
+<script>
+    function previewImage(event) {
+        const input = event.target;
+        const preview = document.getElementById("preview");
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result; // الصورة الجديدة
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+

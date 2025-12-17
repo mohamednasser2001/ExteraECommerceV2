@@ -1,6 +1,6 @@
 ﻿namespace ExteraECommerceV2.Models
 {
-    public class Product
+    public class Product: AuditLogging
     {
         public int Id { get; set; }
         public string Name  { get; set; }=string.Empty;

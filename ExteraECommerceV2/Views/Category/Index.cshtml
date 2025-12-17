@@ -1,5 +1,14 @@
 ﻿@using ExteraECommerceV2.ViewModel
 @model CategoryWithRelatedVM
+@* <h3>@TempData["success-notifications"]</h3> *@
+@section Scripts {
+    @if (@TempData["success-notifications"] is not null)
+    {
+        <script>
+            toastr.success('@TempData["success-notifications"]')
+        </script>
+    }
+}
 
 <div class="container">
     <div class="header">
