@@ -25,7 +25,7 @@ namespace ExteraECommerceV2.Controllers
             //    brands = brands.Where(e => !e.Status);
             //}
 
-            double TotalPage = Math.Ceiling((brands.Count() / 6.0));
+            double TotalPage = Math.Ceiling((brands.Count() / 5.0));
             int CurrantPage = page;
             BrandWithRelatedVM BrandWithRelatedVM = new()
             {
@@ -41,14 +41,20 @@ namespace ExteraECommerceV2.Controllers
             return View();
         }
         [HttpPost]
-        public IActionResult Create(Brand brand,IFormFile logo)
+        public IActionResult Create(CreateBrandWithLogo brandWithLogo)
         {
+            Brand brand = new()
+            {
+               
+                Name = brandWithLogo.Name,
+                Status = brandWithLogo.Status
+            };
             brand.CreateAt = DateTime.Now;
-            if (logo is not null && logo.Length > 0)
+            if (brandWithLogo.logo is not null && brandWithLogo.logo.Length > 0)
             {
                 //change  name this logo and registration his name 
-              string fileNameWithoutExtension=  Path.GetFileNameWithoutExtension(logo.FileName);
-                string fileName = $"{DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss")}_{fileNameWithoutExtension}_{Guid.NewGuid().ToString()}{Path.GetExtension(logo.FileName)}";
+              string fileNameWithoutExtension=  Path.GetFileNameWithoutExtension(brandWithLogo.logo.FileName);
+                string fileName = $"{DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss")}_{fileNameWithoutExtension}_{Guid.NewGuid().ToString()}{Path.GetExtension(brandWithLogo.logo.FileName)}";
                 brand.Logo = fileName;
                 string filePath=Path.Combine(Directory.GetCurrentDirectory(),"wwwroot\\images\\brandlogos",fileName);
              
@@ -57,10 +63,11 @@ namespace ExteraECommerceV2.Controllers
                     //}
                 using (var stream = System.IO.File.Create(filePath))
                 {
-                    logo.CopyTo(stream);
+                    brandWithLogo.logo.CopyTo(stream);
                 }
                
             }
+         
             db.Brands.Add(brand);
             db.SaveChanges();
             TempData["success-notifications"] = "Add Brand Successfly";
@@ -94,15 +101,21 @@ namespace ExteraECommerceV2.Controllers
             return View(brand);
         }
         [HttpPost]
-        public IActionResult Edit(Brand brand, IFormFile logo)
+        public IActionResult Edit(UpdateBrandWithLogoVM updateBrandWithLogoVM)
         {
-            var bransInDB = db.Brands.AsNoTracking().FirstOrDefault(e => e.Id == brand.Id);
+            Brand brand = new()
+            {
+                Id = updateBrandWithLogoVM.Id,
+                Name = updateBrandWithLogoVM.Name,
+                Status = updateBrandWithLogoVM.Status
+            };
+            var bransInDB = db.Brands.AsNoTracking().FirstOrDefault(e => e.Id == updateBrandWithLogoVM.Id);
             if(bransInDB is null) 
                 return NotFound();
-            if(logo is not null)
+            if(updateBrandWithLogoVM.logo is not null)
             {
-                string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(logo.FileName);
-                string fileName = $"{DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss")}_{fileNameWithoutExtension}_{Guid.NewGuid().ToString()}{Path.GetExtension(logo.FileName)}";
+                string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(updateBrandWithLogoVM.logo.FileName);
+                string fileName = $"{DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss")}_{fileNameWithoutExtension}_{Guid.NewGuid().ToString()}{Path.GetExtension(updateBrandWithLogoVM.logo.FileName)}";
                 string OldFilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot\\images\\brandlogos", bransInDB.Logo);
                 if(System.IO.File.Exists(OldFilePath))
                     System.IO.File.Delete(OldFilePath);
@@ -112,7 +125,7 @@ namespace ExteraECommerceV2.Controllers
 
                 using (var stream = System.IO.File.Create(FilePath))
                 {
-                    logo.CopyTo(stream);
+                    updateBrandWithLogoVM.logo.CopyTo(stream);
                 }
             }
             else

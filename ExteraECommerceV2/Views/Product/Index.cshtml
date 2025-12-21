@@ -4,7 +4,7 @@
 <div class="container">
     <div class="header">
         <h2>All Products</h2>
-        <a href="#" class="btn-create">Create</a>
+        <a href="/Product/Create" class="btn-create">Create</a>
     </div>
 
 
@@ -106,8 +106,8 @@
                         }
                     </td>
                     <td>
-                        <a href="#" class="btn edit">Edit</a>
-                        <a href="#" class="btn delete">Delete</a>
+                        <a href="/Product/Edit?id=@item.Id" class="btn edit">Edit</a>
+                        <a href="/Product/Delete?id=@item.Id" class="btn  btn-danger btn-delete" >Delete</a>
                     </td>
                 </tr>
             }
@@ -117,7 +117,7 @@
 
 
 <!-- pagination -->
-<div class="container py-5">
+@*  <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-2">
             <nav aria-label="Page navigation example">
@@ -141,4 +141,85 @@
             </nav>
         </div>
     </div>
+</div>  *@
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+
+                    @{
+                        int startPage = Math.Max(1, Model.CurrentPage - 1);
+                        double endPage = Math.Min(Model.TotalPages, Model.CurrentPage + 1);
+                    }
+
+                    <!-- Previous -->
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" href="?page=@(Model.CurrentPage - 1)">
+                            &laquo;
+                        </a>
+                    </li>
+
+                    @for (int i = startPage; i <= endPage; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="?page=@i">@i</a>
+                        </li>
+                    }
+
+                    <!-- Next -->
+                    <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" href="?page=@(Model.CurrentPage + 1)">
+                            &raquo;
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+
+        </div>
+    </div>
 </div>
+
+
+
+
+
+
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const deleteButtons = document.querySelectorAll(".btn-delete");
+
+        deleteButtons.forEach(button => {
+            button.addEventListener("click", function (e) {
+                e.preventDefault(); // stop normal navigation
+
+                const url = this.getAttribute("href");
+
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "This action cannot be undone!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#d33",
+                    cancelButtonColor: "#3085d6",
+                    confirmButtonText: "Yes, delete it!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success"
+                        });
+                            window.location.href = url;
+
+
+                    }
+                });
+            });
+        });
+    });
+</script>

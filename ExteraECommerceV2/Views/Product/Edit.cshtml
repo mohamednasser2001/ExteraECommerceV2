@@ -1,0 +1,175 @@
+﻿@model ProductVM
+<div class="container">
+    <div class="row mb-3 align-items-center my-3">
+        <div class="col-md-6">
+            <h2 class="display-6">Create new Brand</h2>
+        </div>
+    </div>
+
+    <div class="row my-3">
+        <div class="col-12">
+            <form method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="Name" class="form-label">Name</label>
+                    <input class="form-control " name="Name"value="@Model.Product.Name">
+                </div>
+
+                <div class="mb-3">
+                    <label for="Description" class="form-label">Description</label>
+                    <textarea class="form-control" rows="6" name="Description">@Model.Product.Description</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="MainImg" class="form-label">MainImg</label>
+                    <input class="form-control " type="file" name="MainImg" accept=".jpg,.jpeg,.png" onchange="previewImage(event)">
+                </div>
+
+                <div class="mb-3">
+                    <img id="preview"
+                         src="~/images/productImages/@Model.Product.MainImg"
+                         alt="Current Image"
+                         style="max-width: 200px;border:1px solid #ccc;padding:5px;border-radius:18px" 
+                         />
+                </div>
+
+                <div class="mb-3">
+                    <label for="SubImages" class="form-label">SubImg</label>
+                    <input class="form-control " type="file" name="SubImages" accept=".jpg,.jpeg,.png" multiple>
+                </div>
+                <div class="mb-3">
+                    @if(Model.ProductSubImages is not null)
+                    {
+                        @foreach (var item in Model.ProductSubImages)
+                        {
+                            <img id="preview"
+                                 src="~/images/productImages/productSubImages/@item.SubImg"
+                                 alt="Current Image"
+                                 style="max-width: 200px;border:1px solid #ccc;padding:5px;border-radius:18px" />
+                            <a href="/Product/DeleteSubImg?subImg=@item.SubImg&productId=@item.ProductId" type="Button" class="btn btn-danger btn-sm removeColor">X</a>
+                        }
+                    }
+                </div>
+
+                @* <div class="mb-3">
+                    <label for="Color" class="form-label">Color</label>
+                    <input class="form-control form-control-color" type="color" name="Color">
+                </div> *@
+                <div class="mb-3">
+                    <label for="Colors" class="form-label">Color</label>
+                    <div id="colorContainer">
+                        @if(@Model.ProductColors is not null){
+                            @foreach(var item in Model.ProductColors)
+                            {
+                                <div class="mb-2 d-flex align-item-center">
+                                    <input type="color" class="form-control form-control-color"
+                                           name="Color" value="@item.Color">
+                                    <a href="/Product/DeleteColor?id=@item.Id" type="Button" class="btn btn-danger btn-sm removeColor">X</a>
+                                </div>
+                            }
+                        }
+                   
+                    </div>
+                    <button type="button" id="addButtonColor" class="btn btn-outline-primary">
+                        +
+                        Add New Color
+                    </button>
+                </div>
+
+                <div class="mb-3">
+                    <label for="Status" class="form-label">Status</label>
+                    <select class="form-select" name="Status">
+                        <option value="true">Active</option>
+                        <option value="false">InActive</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="Price" class="form-label">Price </label>
+                    <input class="form-control " name="Price" value="@Model.Product.Price">
+                </div>
+                <div class="mb-3">
+                    <label for="Discount" class="form-label">Discount</label>
+                    <input class="form-control " name="Discount" value="@Model.Product.Discount">
+                </div>
+                <div class="mb-3">
+                    <label for="Quantity" class="form-label">Quantity</label>
+                    <input class="form-control " name="Quantity" value="@Model.Product.Quantity">
+                </div>
+                <div class="mb-3">
+                    <label for="CategoryId" class="form-label">Category </label>
+                    <select class="form-select" name="CategoryId">
+                        @foreach (var item in Model.Categories)
+                        {
+                            @if (@item.Id == Model.Product.CategoryId)
+                            {
+                                <option value="@item.Id" selected>@item.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="BrandId" class="form-label">Brand </label>
+                    <select class="form-select" name="BrandId">
+                        @foreach (var item in Model.Brands)
+                        {
+                            @if (item.Id == Model.Product.BrandId)
+                            {
+                                <option value="@item.Id" selected>@item.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+
+                        }
+                    </select>
+                </div>
+
+
+
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const conateiner = document.getElementById('colorContainer');
+    const addBtn = document.getElementById('addButtonColor');
+
+    addBtn.addEventListener('click', () => {
+    var colorRow = document.createElement('div');
+    colorRow.className = 'mb-2 d-flex align-item-center'
+    colorRow.innerHTML = `
+    <input type="color" class="form-control form-control-color" name="Colors">
+    <button type="Button" class="btn btn-danger btn-sm removeColor">X</button>
+    `;
+    conateiner.appendChild(colorRow);
+    });
+
+    conateiner.addEventListener('click', (e) => {
+    if(e.target.classList.contains('removeColor')) {
+    e.target.parentElement.remove();
+    }
+    });
+
+        function previewImage(event) {
+        const input = event.target;
+        const preview = document.getElementById("preview");
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result; // الصورة الجديدة
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+

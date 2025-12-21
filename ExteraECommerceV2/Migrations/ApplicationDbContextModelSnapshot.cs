@@ -112,6 +112,9 @@ namespace ExteraECommerceV2.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
                     b.Property<double>("Rate")
                         .HasColumnType("float");
 
@@ -132,13 +135,20 @@ namespace ExteraECommerceV2.Migrations
 
             modelBuilder.Entity("ExteraECommerceV2.Models.ProductColor", b =>
                 {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<string>("Color")
-                        .HasColumnType("nvarchar(450)");
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
-                    b.HasKey("Color", "ProductId");
+                    b.HasKey("Id");
 
                     b.HasIndex("ProductId");
 

@@ -11,12 +11,12 @@ namespace ExteraECommerceV2.Controllers
     public class CategoryController : Controller
     {
         private ApplicationDbContext db = new();
-        public IActionResult Index(string CategoryName,int page=1)
+        public IActionResult Index(FilterVM filterVM)
         {
             var categories = db.categories.AsNoTracking().AsQueryable();
-            if(CategoryName is not null)
+            if(filterVM.Name is not null)
             {
-                categories = categories.Where(e => e.Name.ToLower().Contains(CategoryName.Trim().ToLower()));
+                categories = categories.Where(e => e.Name.ToLower().Contains(filterVM.Name.Trim().ToLower()));
             }
             //if (Status)
             //{
@@ -27,11 +27,11 @@ namespace ExteraECommerceV2.Controllers
             //    categories = categories.Where(e => !e.Status);
             //}
           //  categories = Status ? categories.Where(e => e.Status) : categories.Where(e => !e.Status);
-           double TotalPage=Math.Ceiling((categories.Count()/6.0));
-            int CurrantPage = page;
+           double TotalPage=Math.Ceiling((categories.Count()/5.0));
+            int CurrantPage = filterVM.Page;
             CategoryWithRelatedVM CategoryWithRelatedVM = new()
             {
-                Categories=categories.Skip((page-1)*5).Take(5).ToList(),
+                Categories=categories.Skip((filterVM.Page - 1)*5).Take(5).ToList(),
                 TotalPage=TotalPage,
                 CurrantPage=CurrantPage
 

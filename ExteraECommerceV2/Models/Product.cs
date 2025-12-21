@@ -12,6 +12,7 @@
         public decimal Discount { get; set; }
 
         public double Rate { get; set; }
+        public int Quantity { get; set; }
         public int CategoryId { get; set; }
         public Category Category { get; set; } = default!;
         public int BrandId { get; set; }
