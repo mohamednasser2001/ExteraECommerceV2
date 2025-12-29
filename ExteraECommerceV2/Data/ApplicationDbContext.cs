@@ -1,10 +1,20 @@
 ﻿using ExteraECommerceV2.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace ExteraECommerceV2.Data
 {
-    public class ApplicationDbContext:DbContext
+    public class ApplicationDbContext:IdentityDbContext<ApplicationUser>
     {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+    : base(options)
+        {
+        }
+
+        public ApplicationDbContext()
+        {
+        }
+
         public DbSet<Product> Products {  get; set; }
         public DbSet<Category> categories { get; set; }
         public DbSet<Brand> Brands  { get; set; }
